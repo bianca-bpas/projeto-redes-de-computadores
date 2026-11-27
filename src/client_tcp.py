@@ -1,5 +1,10 @@
+import json
 import socket
+import time
+from pathlib import Path
 
+inicio_total = time.perf_counter()
+medicoes = []
 res = socket.socket(socket.AF_INET,socket.SOCK_DGRAM)
 res.bind(("172.20.0.5",10003))
 msg_res = "res server-tcp.com"
@@ -25,21 +30,45 @@ tcp = socket.socket(socket.AF_INET,socket.SOCK_STREAM)
 tcp.bind(("172.20.0.5",10003))
 tcp.connect(addr)
 
-tcp.sendall(("ADD 7 8\n").encode("utf-8"))
-tcp.sendall(("MOD 40 7\n").encode("utf-8"))
-tcp.sendall(("SQRT 9\n").encode("utf-8"))
-
 with tcp:
     buffer = ""
     respostas = 0
-    while respostas < 3:
-        data = tcp.recv(1024)
-        if not data:
-            print("Conexao encerrada antes de receber todas as respostas")
+    for comando in ("ADD 7 8", "MOD 40 7", "SQRT 9"):
+        inicio_operacao = time.perf_counter()
+        tcp.sendall((comando + "\n").encode("utf-8"))
+
+        while "\n" not in buffer:
+            data = tcp.recv(1024)
+            if not data:
+                print("Conexao encerrada antes de receber todas as respostas")
+                break
+            buffer += data.decode("utf-8")
+        if "\n" not in buffer:
             break
-        payload = data.decode('utf-8')
-        buffer += payload
-        while "\n" in buffer:
-            msg, buffer = buffer.split("\n",1)
-            print(msg)
-            respostas += 1
+        resposta, buffer = buffer.split("\n", 1)
+        print(resposta)
+        respostas += 1
+        medicao = {
+            "protocol": "tcp",
+            "measurement": "round_trip",
+            "operation": comando.split()[0],
+            "elapsed_seconds": time.perf_counter() - inicio_operacao,
+        }
+        medicoes.append(medicao)
+        print(json.dumps(medicao))
+
+if respostas != 3:
+    print(f"Respostas incompletas: recebidas {respostas} de 3")
+    raise SystemExit(1)
+
+medicao_total = {
+    "protocol": "tcp",
+    "measurement": "total_execution",
+    "elapsed_seconds": time.perf_counter() - inicio_total,
+}
+medicoes.append(medicao_total)
+print(json.dumps(medicao_total))
+
+Path("/results").mkdir(parents=True, exist_ok=True)
+with open("/results/tcp.json", "w", encoding="utf-8") as arquivo:
+    json.dump({"protocol": "tcp", "results": medicoes}, arquivo, indent=2)

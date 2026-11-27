@@ -1,0 +1,28 @@
+{
+  "protocol": "tcp",
+  "results": [
+    {
+      "protocol": "tcp",
+      "measurement": "round_trip",
+      "operation": "ADD",
+      "elapsed_seconds": 0.0004128479995415546
+    },
+    {
+      "protocol": "tcp",
+      "measurement": "round_trip",
+      "operation": "MOD",
+      "elapsed_seconds": 0.00013933099762653
+    },
+    {
+      "protocol": "tcp",
+      "measurement": "round_trip",
+      "operation": "SQRT",
+      "elapsed_seconds": 0.00011989799895673059
+    },
+    {
+      "protocol": "tcp",
+      "measurement": "total_execution",
+      "elapsed_seconds": 0.0013718209993385244
+    }
+  ]
+}

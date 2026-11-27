@@ -1,0 +1,28 @@
+{
+  "protocol": "udp",
+  "results": [
+    {
+      "protocol": "udp",
+      "measurement": "round_trip",
+      "operation": "ADD",
+      "elapsed_seconds": 0.00028459899840527214
+    },
+    {
+      "protocol": "udp",
+      "measurement": "round_trip",
+      "operation": "MOD",
+      "elapsed_seconds": 0.00014842299788142554
+    },
+    {
+      "protocol": "udp",
+      "measurement": "round_trip",
+      "operation": "SQRT",
+      "elapsed_seconds": 0.00014703199849464
+    },
+    {
+      "protocol": "udp",
+      "measurement": "total_execution",
+      "elapsed_seconds": 0.0010511730033613276
+    }
+  ]
+}

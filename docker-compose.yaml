@@ -34,6 +34,8 @@ services:
     build: .
     ports:
       - 10003:10003
+    volumes:
+      - ./results:/results
     command: python3 src/client_tcp.py
     depends_on:
       - dns
@@ -46,6 +48,8 @@ services:
     build: .
     ports:
       - 10004:10004
+    volumes:
+      - ./results:/results
     command: python3 src/client_udp.py
     depends_on:
       - dns
