@@ -10,7 +10,6 @@ resp = data.decode('utf-8')
 res.close()
 
 if resp == "NOT FOUND":
-    ...
-
-#debugging
-print(resp)
+    print("NOT FOUND: Servico nao encontrado")
+else:
+    print(resp)

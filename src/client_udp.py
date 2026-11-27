@@ -6,12 +6,19 @@ msg_res = "res server-udp.com"
 res.sendto(msg_res.encode('utf-8'),("172.20.0.2",10000))
 data, _ = res.recvfrom(1024)
 
-resp = data.decode('utf-8').split()
-addr = (resp[0],int(resp[1]))
-
+resp = data.decode('utf-8')
 res.close()
 
-#debugging
+if resp == "NOT FOUND":
+    print("Servico nao encontrado")
+    raise SystemExit(1)
+if resp == "INVALID INPUT":
+    print(resp)
+    raise SystemExit(1)
+
+resp = resp.split()
+addr = (resp[0],int(resp[1]))
+
 print(addr)
 
 udp = socket.socket(socket.AF_INET,socket.SOCK_DGRAM)
@@ -31,3 +38,5 @@ udp.sendto(("SQRT 9").encode("utf-8"),addr)
 data, _ = udp.recvfrom(1024)
 resp = data.decode("utf-8")
 print(resp)
+
+udp.close()

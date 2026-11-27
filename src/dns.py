@@ -1,38 +1,54 @@
 import socket
 import threading
+import ipaddress
+from pathlib import Path
 
-#ver se pode ter algum problema com race condition
 mapping = {}
 
 s = socket.socket(socket.AF_INET,socket.SOCK_DGRAM)
 s.bind(("172.20.0.2", 10000))
 print("Server DNS ativo")
+Path("/tmp/ready").touch()
 
 def app(data,addr):
-    msg = data.decode('utf-8')
+    try:
+        msg = data.decode('utf-8')
+    except UnicodeDecodeError:
+        s.sendto("INVALID INPUT".encode('utf-8'),addr)
+        return
+
     op = msg.split()
+    if not op:
+        s.sendto("INVALID INPUT".encode('utf-8'),addr)
+        return
+
     if op[0] == "reg" and len(op) == 4:
-        #perguntar se precrisa tratar entradas erradas(tem algo sobre na especificação)
         name, ip, port = op[1:]
-        mapping[name] = ((ip,port))
+        try:
+            ipaddress.IPv4Address(ip)
+            port = int(port)
+            if not 1 <= port <= 65535:
+                raise ValueError
+        except ValueError:
+            s.sendto("INVALID INPUT".encode('utf-8'),addr)
+            return
+
+        mapping[name] = (ip,port)
         resp = "OK"
         s.sendto(resp.encode('utf-8'),addr)
-        #debugging
         print(mapping)
     elif op[0] == "res" and len(op) == 2:
-        name = op[1]  
+        name = op[1]
         if name not in mapping:
             resp = "NOT FOUND"
-            s.sendto(resp.encode('utf-8'),addr)
         else:
-            resp = f"{mapping[name][0]} {mapping[name][1]}"
-            s.sendto(resp.encode('utf-8'),addr)
+            ip, port = mapping[name]
+            resp = f"{ip} {port}"
+        s.sendto(resp.encode('utf-8'),addr)
     else:
-        s.sendto("INVALID INPUT")
-            
+        s.sendto("INVALID INPUT".encode('utf-8'),addr)
 
 while True:
     data, addr = s.recvfrom(1024)
     thread = threading.Thread(target=app,args=(data,addr))
     thread.start()
-

@@ -1,19 +1,20 @@
 import socket
 import threading
+from pathlib import Path
 
-reg = socket.socket(socket.AF_INET,socket.SOCK_DGRAM)
-reg.bind(("172.20.0.4", 10002))
-reg_msg = "reg server-udp.com 172.20.0.4 10002"
-reg.sendto(reg_msg.encode("utf-8"),("172.20.0.2", 10000))
-
-resp, _ = reg.recvfrom(1024)
-#nesse caso tem que fechar obrigatoriamenre, pois o outro socket UDP tem o mesmo ip e porta
-reg.close()
- 
 s = socket.socket(socket.AF_INET,socket.SOCK_DGRAM)
 s.bind(("172.20.0.4", 10002))
-print("Server UDP ativo")
+reg_msg = "reg server-udp.com 172.20.0.4 10002"
+s.sendto(reg_msg.encode("utf-8"),("172.20.0.2", 10000))
 
+resp, _ = s.recvfrom(1024)
+if resp.decode("utf-8") != "OK":
+    print("Erro ao registrar servico")
+    s.close()
+    raise SystemExit(1)
+
+print("Server UDP ativo")
+Path("/tmp/ready").touch()
 
 def app(msg,addr):
     op = msg.split()
