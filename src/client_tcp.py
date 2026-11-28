@@ -46,13 +46,14 @@ with tcp:
         if "\n" not in buffer:
             break
         resposta, buffer = buffer.split("\n", 1)
+        tempo_operacao = time.perf_counter() - inicio_operacao
         print(resposta)
         respostas += 1
         medicao = {
             "protocol": "tcp",
             "measurement": "round_trip",
             "operation": comando.split()[0],
-            "elapsed_seconds": time.perf_counter() - inicio_operacao,
+            "elapsed_seconds": tempo_operacao,
         }
         medicoes.append(medicao)
         print(json.dumps(medicao))

@@ -34,12 +34,13 @@ for comando in ("ADD 7 8", "MOD 40 7", "SQRT 9"):
     udp.sendto(comando.encode("utf-8"),addr)
     data, _ = udp.recvfrom(1024)
     resp = data.decode("utf-8")
+    tempo_operacao = time.perf_counter() - inicio_operacao
     print(resp)
     medicao = {
         "protocol": "udp",
         "measurement": "round_trip",
         "operation": comando.split()[0],
-        "elapsed_seconds": time.perf_counter() - inicio_operacao,
+        "elapsed_seconds": tempo_operacao,
     }
     medicoes.append(medicao)
     print(json.dumps(medicao))

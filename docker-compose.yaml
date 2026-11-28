@@ -1,70 +1,106 @@
 services:
   dns:
-    build: .
+    build:
+      context: .
+      dockerfile: dockerfile
     ports:
-      - 10000:10000
-    command: python3 src/dns.py
+      - "10000:10000/udp"
+    command: ["sh", "-c", "rm -f /tmp/ready && exec python3 src/dns.py"]
+    healthcheck:
+      test: ["CMD", "test", "-f", "/tmp/ready"]
+      interval: 1s
+      timeout: 1s
+      retries: 15
     networks:
       minha-rede:
-        ipv4_address: 172.20.0.2 
+        ipv4_address: 172.20.0.2
 
-  server-tcp: 
-    build: .
+  server-tcp:
+    build:
+      context: .
+      dockerfile: dockerfile
     ports:
-      - 10001:10001
-    command: python3 src/server_tcp.py
+      - "10001:10001/tcp"
+      - "10001:10001/udp"
+    command: ["sh", "-c", "rm -f /tmp/ready && exec python3 src/server_tcp.py"]
+    healthcheck:
+      test: ["CMD", "test", "-f", "/tmp/ready"]
+      interval: 1s
+      timeout: 1s
+      retries: 15
     depends_on:
-      - dns
+      dns:
+        condition: service_healthy
     networks:
       minha-rede:
         ipv4_address: 172.20.0.3
 
   server-udp:
-    build: .
+    build:
+      context: .
+      dockerfile: dockerfile
     ports:
-      - 10002:10002
-    command: python3 src/server_udp.py
+      - "10002:10002/udp"
+    command: ["sh", "-c", "rm -f /tmp/ready && exec python3 src/server_udp.py"]
+    healthcheck:
+      test: ["CMD", "test", "-f", "/tmp/ready"]
+      interval: 1s
+      timeout: 1s
+      retries: 15
     depends_on:
-      - dns
+      dns:
+        condition: service_healthy
     networks:
       minha-rede:
         ipv4_address: 172.20.0.4
 
   client-tcp:
-    build: .
+    build:
+      context: .
+      dockerfile: dockerfile
     ports:
-      - 10003:10003
+      - "10003:10003/tcp"
+      - "10003:10003/udp"
     volumes:
       - ./results:/results
     command: python3 src/client_tcp.py
     depends_on:
-      - dns
-      - server-tcp
+      dns:
+        condition: service_healthy
+      server-tcp:
+        condition: service_healthy
     networks:
       minha-rede:
         ipv4_address: 172.20.0.5
 
   client-udp:
-    build: .
+    build:
+      context: .
+      dockerfile: dockerfile
     ports:
-      - 10004:10004
+      - "10004:10004/udp"
     volumes:
       - ./results:/results
     command: python3 src/client_udp.py
     depends_on:
-      - dns
-      - server-udp
+      dns:
+        condition: service_healthy
+      server-udp:
+        condition: service_healthy
     networks:
       minha-rede:
         ipv4_address: 172.20.0.6
 
   invalid:
-    build: .
+    build:
+      context: .
+      dockerfile: dockerfile
     ports:
-      - 10005:10005
+      - "10005:10005/udp"
     command: python3 src/invalid.py
     depends_on:
-      - dns
+      dns:
+        condition: service_healthy
     networks:
       minha-rede:
         ipv4_address: 172.20.0.7
@@ -72,7 +108,7 @@ services:
 networks:
   minha-rede:
     driver: bridge
-    ipam: 
+    ipam:
       driver: default
       config:
         - subnet: 172.20.0.0/16

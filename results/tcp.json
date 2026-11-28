@@ -5,24 +5,24 @@
       "protocol": "tcp",
       "measurement": "round_trip",
       "operation": "ADD",
-      "elapsed_seconds": 0.0004128479995415546
+      "elapsed_seconds": 0.0002807099999699858
     },
     {
       "protocol": "tcp",
       "measurement": "round_trip",
       "operation": "MOD",
-      "elapsed_seconds": 0.00013933099762653
+      "elapsed_seconds": 4.630600005839369e-05
     },
     {
       "protocol": "tcp",
       "measurement": "round_trip",
       "operation": "SQRT",
-      "elapsed_seconds": 0.00011989799895673059
+      "elapsed_seconds": 5.688300007022917e-05
     },
     {
       "protocol": "tcp",
       "measurement": "total_execution",
-      "elapsed_seconds": 0.0013718209993385244
+      "elapsed_seconds": 0.0009096620001400879
     }
   ]
 }
